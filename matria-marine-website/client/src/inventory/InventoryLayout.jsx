@@ -20,6 +20,7 @@ import {
 import { authAPI } from "@/pages/api";
 import { cn } from "@/lib/utils";
 import { allows, useAccess } from "./access";
+import BookBadge from "@/portal/ui/BookBadge";
 
 /**
  * One vessel's shell. Deliberately separate from PortalLayout: once somebody
@@ -178,6 +179,7 @@ export default function InventoryLayout({ user, vessel, children }) {
             ) : null}
           </div>
           <div className="flex items-center gap-4">
+            <BookBadge />
             <div className="hidden text-right leading-tight sm:block">
               <span className="block text-sm font-medium">{user?.name}</span>
               {/* Who the module thinks you are. Worth saying out loud on a

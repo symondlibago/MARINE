@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import { authAPI } from "@/pages/api";
 import { cn } from "@/lib/utils";
+import BookBadge from "@/portal/ui/BookBadge";
 
 /**
  * The payroll module's own shell. Deliberately separate from PortalLayout:
@@ -135,6 +136,7 @@ export default function PayrollLayout({ user, company, children }) {
             ) : null}
           </div>
           <div className="flex items-center gap-4">
+            <BookBadge />
             <span className="hidden text-sm font-medium sm:inline">{user?.name}</span>
             <button onClick={handleLogout} className="flex items-center gap-1 text-sm text-slate-600 hover:text-[#28364b]">
               <LogOut className="h-4 w-4" /> Logout

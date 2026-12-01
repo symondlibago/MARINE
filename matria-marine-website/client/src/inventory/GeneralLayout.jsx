@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 import { authAPI } from "@/pages/api";
 import { cn } from "@/lib/utils";
+import BookBadge from "@/portal/ui/BookBadge";
 
 /**
  * The office's shell: the fleet as a whole, rather than one ship.
@@ -213,6 +214,7 @@ export default function GeneralLayout({ user, children }) {
             <span className="truncate text-sm font-semibold text-[#28364b]">Fleet provisions</span>
           </div>
           <div className="flex items-center gap-4">
+            <BookBadge />
             <span className="hidden text-sm font-medium sm:inline">{user?.name}</span>
             <button onClick={handleLogout} className="flex items-center gap-1 text-sm text-slate-600 hover:text-[#28364b]">
               <LogOut className="h-4 w-4" /> Logout
