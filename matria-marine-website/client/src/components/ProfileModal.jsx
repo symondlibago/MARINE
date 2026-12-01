@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { X, User, Lock, LogOut, ChevronRight, Save, ArrowLeft, ShieldCheck, Loader2, Mail, KeyRound, Eye, EyeOff, LayoutDashboard, UserCog, Boxes } from 'lucide-react';
-import { authAPI } from '../pages/api'; 
+import { authAPI } from '../pages/api';
+import BookPicker from './BookPicker';
 
 export default function ProfileModal({ isOpen, onClose, onLogout }) {
   const [view, setView] = useState('menu'); // 'menu', 'edit', 'password', 'email'
@@ -188,6 +189,15 @@ export default function ProfileModal({ isOpen, onClose, onLogout }) {
             {/* VIEW: MENU */}
             {view === 'menu' && (
                 <div className="space-y-2">
+                    {/* Which company's books are open.
+
+                        Shown above the two doors rather than inside them,
+                        because it applies to both: the portal and the
+                        inventory read the same set of books. Until one is
+                        chosen the server refuses every request behind those
+                        doors, so this is the first thing to settle. */}
+                    <BookPicker />
+
                     {/* Primary CTA: enter the procurement portal */}
                     <a href="/portal" className="w-full flex items-center justify-between p-4 rounded-lg bg-[#28364b] text-white hover:bg-[#3c4a63] transition-colors">
                         <div className="flex items-center gap-3">
