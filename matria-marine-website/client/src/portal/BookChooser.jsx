@@ -35,9 +35,12 @@ const BOOKS = [
   },
 ];
 
-export default function BookChooser({ onChosen }) {
+export default function BookChooser({ onChosen, notice = "" }) {
   const [busy, setBusy] = useState(null);
-  const [error, setError] = useState("");
+  // `notice` carries a reason from the caller — a link naming a book this
+  // account could not open, most likely — so the chooser explains why it is
+  // being asked rather than appearing out of nowhere.
+  const [error, setError] = useState(notice);
 
   const choose = async (book) => {
     setBusy(book);
