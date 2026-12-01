@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Support\Books;
+
 use App\Mail\PurchaseOrderMail;
 use App\Models\PurchaseOrder;
 use App\Models\PurchaseOrderAttachment;
@@ -576,7 +578,7 @@ class PurchaseOrderController extends Controller
         ]);
 
         foreach ($request->file('files') as $file) {
-            $path = $file->store('purchase-orders/'.$purchaseOrder->id, 'r2');
+            $path = $file->store(Books::path('purchase-orders/'.$purchaseOrder->id), 'r2');
             $purchaseOrder->attachments()->create([
                 'disk' => 'r2',
                 'path' => $path,

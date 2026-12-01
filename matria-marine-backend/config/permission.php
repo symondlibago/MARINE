@@ -17,7 +17,10 @@ return [
          * `Spatie\Permission\Contracts\Permission` contract.
          */
 
-        'permission' => Permission::class,
+        // Our own subclass, pinned to the identity connection so roles and
+        // permissions are read from v1 whichever book is open. See
+        // App\Models\Permission.
+        'permission' => \App\Models\Permission::class,
 
         /*
          * When using the "HasRoles" trait from this package, we need to know which
@@ -28,7 +31,8 @@ return [
          * `Spatie\Permission\Contracts\Role` contract.
          */
 
-        'role' => Role::class,
+        // Likewise — see App\Models\Role.
+        'role' => \App\Models\Role::class,
 
     ],
 

@@ -4,6 +4,7 @@ import { LayoutDashboard, FileText, Ship, ShoppingCart, BarChart3, Users, LogOut
 import { authAPI } from "@/pages/api";
 import { cn } from "@/lib/utils";
 import { canSee, pageForPath } from "./ui/pages";
+import BookBadge from "./ui/BookBadge";
 
 const NAV = [
   { label: "Dashboard", to: "/", icon: LayoutDashboard },
@@ -147,6 +148,7 @@ export default function PortalLayout({ user, children }) {
             <span className="text-sm text-slate-500">Procurement &amp; Quotations</span>
           </div>
           <div className="flex items-center gap-4">
+            <BookBadge />
             <span className="text-sm font-medium">{user?.name}</span>
             <button
               onClick={handleLogout}

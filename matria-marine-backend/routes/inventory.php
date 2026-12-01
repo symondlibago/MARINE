@@ -31,7 +31,7 @@ use Illuminate\Support\Facades\Route;
 |
 */
 
-Route::middleware(['auth:sanctum', 'active', 'inventory.access'])
+Route::middleware(['auth:sanctum', 'active', 'inventory.access', 'book'])
     ->prefix('inventory')
     ->group(function () {
 

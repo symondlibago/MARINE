@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Support\Books;
+
 use App\Models\DeliveryOrder;
 use App\Models\DeliveryOrderAttachment;
 use App\Models\Offer;
@@ -59,7 +61,7 @@ class DeliveryOrderController extends Controller
         ]);
 
         foreach ($request->file('files') as $file) {
-            $path = $file->store('delivery-orders/'.$deliveryOrder->id, 'r2');
+            $path = $file->store(Books::path('delivery-orders/'.$deliveryOrder->id), 'r2');
             $deliveryOrder->attachments()->create([
                 'disk' => 'r2',
                 'path' => $path,

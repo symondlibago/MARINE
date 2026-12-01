@@ -21,7 +21,7 @@ use Illuminate\Support\Facades\Route;
 
 // page.access closes the whole of /api/payroll to an admin who was not given
 // Payroll — salaries are the reason these checkboxes exist.
-Route::middleware(['auth:sanctum', 'active', 'role:super_admin|admin', 'page.access'])
+Route::middleware(['auth:sanctum', 'active', 'role:super_admin|admin', 'page.access', 'book'])
     ->prefix('payroll')
     ->group(function () {
 

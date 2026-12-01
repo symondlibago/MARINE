@@ -23,6 +23,18 @@
         <env name="CACHE_DRIVER" value="array"/>
         <env name="DB_CONNECTION" value="sqlite"/>
         <env name="DB_DATABASE" value=":memory:"/>
+        <!-- Both books point at the one in-memory database under test. What
+             these tests prove is the REFUSAL to work without choosing a book,
+             and that identity stays pinned when the book changes — neither
+             needs two physical databases, and :memory: cannot provide them. -->
+        <env name="BOOK_V1_CONNECTION" value="sqlite"/>
+        <env name="BOOK_V2_CONNECTION" value="sqlite"/>
+        <env name="BOOK_IDENTITY_CONNECTION" value="sqlite"/>
+        <!-- Feature tests go straight to an endpoint without choosing a book;
+             they are testing invoices and stock, not the chooser. Honoured
+             only when APP_ENV is testing — see App\Support\Books. BooksTest
+             clears it to prove the refusal still refuses. -->
+        <env name="BOOK_ASSUME" value="v1"/>
         <env name="MAIL_MAILER" value="array"/>
         <env name="PULSE_ENABLED" value="false"/>
         <env name="QUEUE_CONNECTION" value="sync"/>

@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\OnIdentityConnection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
@@ -10,7 +11,11 @@ use Spatie\Permission\Traits\HasRoles;
 
 class User extends Authenticatable
 {
-    use HasApiTokens, HasFactory, Notifiable, HasRoles;
+    // Pinned to v1: one login serves both sets of books, so who somebody is
+    // does not change when they switch company. Without this, opening v2 would
+    // look the signed-in user up in v2's empty users table and throw them out
+    // mid-session. See App\Support\Books.
+    use HasApiTokens, HasFactory, Notifiable, HasRoles, OnIdentityConnection;
 
     /**
      * The legacy string `role` column is retained for backward compatibility

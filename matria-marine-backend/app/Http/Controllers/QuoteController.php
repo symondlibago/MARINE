@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Support\Books;
+
 use App\Models\Quote;
 use App\Models\QuoteAttachment;
 use App\Models\QuoteItem;
@@ -174,7 +176,7 @@ class QuoteController extends Controller
         );
 
         foreach ($request->file('files') as $file) {
-            $path = $file->store('quotes/'.$quote->id, 'r2');
+            $path = $file->store(Books::path('quotes/'.$quote->id), 'r2');
             $quote->attachments()->create([
                 'disk' => 'r2',
                 'path' => $path,

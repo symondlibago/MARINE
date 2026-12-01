@@ -63,6 +63,12 @@ Route::middleware(['auth:sanctum'])->group(function () {
     Route::post('/logout', [AuthController::class, 'logout']);
     Route::get('/user', [AuthController::class, 'user']);
 
+    // Choosing which company's books to work in. Deliberately OUTSIDE the
+    // 'book' middleware: this is the call you make when you have no book yet,
+    // so requiring one would lock everybody out of choosing. It reads nothing
+    // but the account, which lives on the identity connection either way.
+    Route::post('/books/choose', [AuthController::class, 'chooseBook']);
+
     Route::post('/user/update-profile', [AuthController::class, 'updateProfile']);
     Route::post('/user/update-password', [AuthController::class, 'updatePassword']);
 
@@ -86,7 +92,10 @@ Route::middleware(['auth:sanctum'])->group(function () {
 // Gated by Sanctum auth + active account + spatie role.
 // page.access: an admin only reaches the screens they were given; which path
 // belongs to which screen is defined in App\Support\PortalPages.
-Route::middleware(['auth:sanctum', 'active', 'role:super_admin|admin', 'page.access'])
+// 'book' decides which company's database every query below reads and writes.
+// It runs after auth because it reads the access token, and it REFUSES a token
+// that carries no book rather than defaulting to one — see ResolveBook.
+Route::middleware(['auth:sanctum', 'active', 'role:super_admin|admin', 'page.access', 'book'])
     ->prefix('portal')
     ->group(function () {
         // Smoke endpoint — confirms auth + active + role gating works end to end.

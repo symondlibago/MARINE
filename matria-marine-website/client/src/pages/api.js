@@ -61,6 +61,36 @@ api.interceptors.request.use(config => {
   return config;
 });
 
+/**
+ * A token with no company on it lands on the chooser, not on an error.
+ *
+ * The server refuses any business request whose token does not say which set
+ * of books it is working in — deliberately, because the alternative is a
+ * default, and a default is how an invoice ends up in the wrong company's
+ * accounts. That refusal is a state the app knows how to recover from: send
+ * the person to choose.
+ *
+ * It happens in ordinary use. A tab left open while somebody switched company
+ * in another one is holding a token that has been retired, and this is what
+ * picks it up.
+ */
+api.interceptors.response.use(
+  (response) => response,
+  (error) => {
+    if (error?.response?.status === 409 && error.response.data?.code === 'book_not_chosen') {
+      try { localStorage.removeItem('book'); } catch { /* private window */ }
+
+      // Guarded, or a page making several requests at once would try to
+      // navigate several times over.
+      if (!window.location.pathname.endsWith('/login')) {
+        window.location.assign('/portal/login');
+      }
+    }
+
+    return Promise.reject(error);
+  }
+);
+
 const apiUrl = (path) => `/api${path}`;
 
 export const authAPI = {
@@ -72,6 +102,27 @@ export const authAPI = {
     if (response.data.access_token) {
         // Store token in LocalStorage
         localStorage.setItem('auth_token', response.data.access_token);
+        // Signing in does not choose a company. The token this returns reaches
+        // the account and nothing else — every business endpoint refuses it
+        // until a book has been chosen. See App\Support\Books.
+        localStorage.removeItem('book');
+    }
+    return response;
+  },
+
+  /**
+   * Choose which company's books to work in.
+   *
+   * Returns a NEW token carrying that choice, which replaces the one from
+   * login. The choice travels on the token rather than in a header, so it is
+   * the server's to grant — a stale tab cannot claim to be in a book it was
+   * never given. Switching company means coming back through here.
+   */
+  chooseBook: async (book) => {
+    const response = await api.post(apiUrl('/books/choose'), { book });
+    if (response.data.access_token) {
+        localStorage.setItem('auth_token', response.data.access_token);
+        localStorage.setItem('book', response.data.book);
     }
     return response;
   },

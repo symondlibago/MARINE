@@ -4,9 +4,11 @@ namespace App\Http\Controllers;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Support\Books;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Cache;
@@ -39,6 +41,10 @@ class AuthController extends Controller
             return response()->json(['success' => false, 'message' => 'Invalid credentials.'], 401);
         }
 
+        // Signing in does NOT choose a set of books. The token handed out here
+        // carries no book ability, so it can read the account and nothing else
+        // — every business endpoint sits behind the 'book' middleware, which
+        // refuses a token without one. The next call is /books/choose.
         $token = $user->createToken('auth_token')->plainTextToken;
 
         return response()->json([
@@ -46,6 +52,35 @@ class AuthController extends Controller
             'user' => $this->payload($user),
             'access_token' => $token,
             'token_type' => 'Bearer',
+            'books' => Books::LABELS,
+        ]);
+    }
+
+    /**
+     * Choose which company's books to work in, and get a token that says so.
+     *
+     * The book travels on the token rather than in a header, so the client
+     * cannot claim to be in a book the server did not put it in — see the note
+     * in App\Support\Books. Choosing replaces any token the caller already
+     * held, which is deliberate: one person, one open book, no tab left behind
+     * on the other company.
+     */
+    public function chooseBook(Request $request)
+    {
+        $request->validate([
+            'book' => ['required', 'string', Rule::in(Books::all())],
+        ]);
+
+        $book = $request->string('book')->toString();
+        $user = $request->user();
+
+        return response()->json([
+            'success' => true,
+            'book' => $book,
+            'label' => Books::LABELS[$book],
+            'access_token' => Books::issueToken($user, $book),
+            'token_type' => 'Bearer',
+            'user' => $this->payload($user),
         ]);
     }
 

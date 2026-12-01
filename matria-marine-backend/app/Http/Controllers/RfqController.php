@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Support\Books;
+
 use App\Mail\VendorQuoteRequest;
 use App\Models\Award;
 use App\Models\Offer;
@@ -915,7 +917,7 @@ class RfqController extends Controller
         ]);
 
         foreach ($request->file('files') as $file) {
-            $path = $file->store('rfqs/'.$rfq->id, 'r2');
+            $path = $file->store(Books::path('rfqs/'.$rfq->id), 'r2');
             $rfq->attachments()->create([
                 'disk' => 'r2',
                 'path' => $path,
@@ -948,7 +950,7 @@ class RfqController extends Controller
         ]);
 
         foreach ($request->file('files') as $file) {
-            $path = $file->store('rfqs/'.$rfq->id.'/items/'.$item->id, 'r2');
+            $path = $file->store(Books::path('rfqs/'.$rfq->id.'/items/'.$item->id), 'r2');
             $item->attachments()->create([
                 'disk' => 'r2',
                 'path' => $path,
@@ -1051,7 +1053,7 @@ class RfqController extends Controller
         ]);
 
         foreach ($request->file('files') as $file) {
-            $path = $file->store(QuoteAttachment::staffPathFor($quote->id), 'r2');
+            $path = $file->store(Books::path(QuoteAttachment::staffPathFor($quote->id)), 'r2');
             $quote->attachments()->create([
                 'disk' => 'r2',
                 'path' => $path,

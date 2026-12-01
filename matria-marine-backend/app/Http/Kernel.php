@@ -70,6 +70,10 @@ class Kernel extends HttpKernel
         // The provision module's own gate: which rank may do what, and the
         // vessel a crew account is pinned to — see App\Support\Inventory\VesselAccess.
         'inventory.access' => \App\Http\Middleware\EnsureInventoryAccess::class,
+        // Which set of books this request works in — the old company's or the
+        // new one's. Must run after 'auth', because it reads the access token.
+        // See App\Support\Books.
+        'book' => \App\Http\Middleware\ResolveBook::class,
         'signed' => \App\Http\Middleware\ValidateSignature::class,
         'throttle' => \Illuminate\Routing\Middleware\ThrottleRequests::class,
         'verified' => \Illuminate\Auth\Middleware\EnsureEmailIsVerified::class,

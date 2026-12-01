@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Support\Books;
+
 use App\Models\Customer;
 use App\Models\CustomerInvoice;
 use App\Models\Payment;
@@ -221,7 +223,7 @@ class PaymentController extends Controller
         ]);
 
         foreach ($request->file('files') as $file) {
-            $path = $file->store('payments/'.$payment->id, 'r2');
+            $path = $file->store(Books::path('payments/'.$payment->id), 'r2');
             $payment->attachments()->create([
                 'disk' => 'r2',
                 'path' => $path,
