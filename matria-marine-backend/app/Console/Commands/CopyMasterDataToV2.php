@@ -23,8 +23,11 @@ use Illuminate\Support\Facades\DB;
  *   - It refuses when the two books resolve to the same database, which is the
  *     one mistake that would write the old company's own rows back over
  *     themselves.
- *   - It refuses when v2 already holds customers, so a second run cannot
- *     duplicate 7,529 vendors.
+ *   - It SKIPS any table v2 already holds rows in, so it can be run as often
+ *     as you like and will only ever fill what is empty. That matters because
+ *     v2 is part-full before this runs: the migrations insert the chart of
+ *     accounts and the inventory seeder creates the catalogue, so a blanket
+ *     copy would double both.
  *   - --dry-run reports exactly what it would copy and writes nothing.
  *   - Every table is copied inside one transaction, so a failure halfway
  *     leaves v2 as empty as it started rather than half-populated.
@@ -32,8 +35,7 @@ use Illuminate\Support\Facades\DB;
 class CopyMasterDataToV2 extends Command
 {
     protected $signature = 'books:copy-master
-                            {--dry-run : Report what would be copied, write nothing}
-                            {--force : Copy even though v2 already holds data}';
+                            {--dry-run : Report what would be copied, write nothing}';
 
     protected $description = "Copy the master data — customers, vendors, accounts, catalogue — into the new company's books";
 
@@ -85,10 +87,6 @@ class CopyMasterDataToV2 extends Command
             return self::FAILURE;
         }
 
-        if (! $dry && ! $this->v2IsEmpty($to)) {
-            return self::FAILURE;
-        }
-
         $copied = $dry ? $this->report($from, $to) : $this->copy($from, $to);
 
         $this->newLine();
@@ -135,23 +133,6 @@ class CopyMasterDataToV2 extends Command
         return true;
     }
 
-    /** v2 must be empty, or a second run would duplicate everything in it. */
-    private function v2IsEmpty(string $to): bool
-    {
-        $held = DB::connection($to)->table('customers')->count();
-
-        if ($held > 0 && ! $this->option('force')) {
-            $this->error("  v2 already holds {$held} customers. Nothing was touched.");
-            $this->newLine();
-            $this->line('  This command is for setting the new books up once. If you are sure you');
-            $this->line('  want to add to what is already there, pass --force.');
-
-            return false;
-        }
-
-        return true;
-    }
-
     /** @return int rows that would be copied */
     private function report(string $from, string $to): int
     {
@@ -164,14 +145,20 @@ class CopyMasterDataToV2 extends Command
 
             $count = DB::connection($from)->table($table)->count();
             $already = DB::connection($to)->table($table)->count();
-            $total += $count;
 
-            $this->line(sprintf(
-                '  %-26s %7s%s',
-                $table,
-                number_format($count),
-                $already > 0 ? "  <fg=yellow>({$already} already in v2)</>" : ''
-            ));
+            if ($already > 0) {
+                $this->line(sprintf(
+                    '  %-26s %7s  <fg=yellow>skipped — v2 already holds %s</>',
+                    $table,
+                    number_format($count),
+                    number_format($already)
+                ));
+
+                continue;
+            }
+
+            $total += $count;
+            $this->line(sprintf('  %-26s %7s', $table, number_format($count)));
         }
 
         return $total;
@@ -186,6 +173,32 @@ class CopyMasterDataToV2 extends Command
             foreach (self::TABLES as $table => $blank) {
                 if (! $this->bothHave($from, $to, $table)) {
                     $this->line(sprintf('  %-26s <fg=gray>skipped — not on both books</>', $table));
+
+                    continue;
+                }
+
+                // A table v2 already holds is left alone.
+                //
+                // Two things fill v2 before this command runs: the migrations,
+                // which insert the chart of accounts, and the inventory
+                // seeder, which creates the vessel, the categories and the 879
+                // items. Copying on top of either would double them — 1,758
+                // items, 58 categories — and nothing downstream would notice
+                // until somebody counted stock against a catalogue listing
+                // everything twice.
+                //
+                // Checked per table rather than once, because v2 is part-full
+                // by design at this point: empty of customers and vendors,
+                // already holding its catalogue.
+                $already = DB::connection($to)->table($table)->count();
+
+                if ($already > 0) {
+                    $this->line(sprintf(
+                        '  %-26s %7s  <fg=yellow>skipped — v2 already holds %s</>',
+                        $table,
+                        number_format(DB::connection($from)->table($table)->count()),
+                        number_format($already)
+                    ));
 
                     continue;
                 }
