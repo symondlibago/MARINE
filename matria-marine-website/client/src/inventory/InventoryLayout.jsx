@@ -179,7 +179,10 @@ export default function InventoryLayout({ user, vessel, children }) {
             ) : null}
           </div>
           <div className="flex items-center gap-4">
-            <BookBadge />
+            {/* The crew are told which company they are counting into, but
+                not given the switch: `rank` is set for a master or a cook and
+                null for the office. */}
+            <BookBadge canSwitch={!access.rank} />
             <div className="hidden text-right leading-tight sm:block">
               <span className="block text-sm font-medium">{user?.name}</span>
               {/* Who the module thinks you are. Worth saying out loud on a

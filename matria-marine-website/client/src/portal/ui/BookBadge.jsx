@@ -17,7 +17,15 @@ const LABELS = {
   v2: { short: "Matria Marine (S) Pte Ltd", tone: "bg-[#cebd88]/25 text-[#8a7a4a] ring-[#cebd88]/40" },
 };
 
-export default function BookBadge() {
+/**
+ * @param canSwitch  false for a ship's crew — they are shown which company
+ *                   they are counting into, but changing it is not theirs to
+ *                   do. A cook who landed in last year's books would see a
+ *                   ship with different stock on it and no way to tell why.
+ *                   Which company a vessel is being provisioned under is
+ *                   decided ashore.
+ */
+export default function BookBadge({ canSwitch = true }) {
   const book = (() => {
     try { return localStorage.getItem("book"); } catch { return null; }
   })();
@@ -28,6 +36,17 @@ export default function BookBadge() {
 
   const { short, tone } = LABELS[book];
 
+  const shared = `hidden items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold ring-1 sm:inline-flex ${tone}`;
+
+  if (!canSwitch) {
+    return (
+      <span title={`Working in ${short}`} className={shared}>
+        <Building2 className="h-3.5 w-3.5" />
+        {short}
+      </span>
+    );
+  }
+
   const switchBooks = () => {
     try { localStorage.removeItem("book"); } catch { /* private window */ }
     window.location.assign("/portal/login");
@@ -37,7 +56,7 @@ export default function BookBadge() {
     <button
       onClick={switchBooks}
       title="Switch to the other company's books"
-      className={`group hidden items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold ring-1 transition-colors hover:ring-2 sm:inline-flex ${tone}`}
+      className={`group ${shared} transition-colors hover:ring-2`}
     >
       <Building2 className="h-3.5 w-3.5" />
       {short}
